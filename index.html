@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Flor de Loto Galáctica - 31 Días de Inspiración</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #030108;
+      --accent-pink: #ffb7c5;
+      --accent-rose: #f472b6;
+      --accent-cyan: #70d6ff;
+      --accent-gold: #f3d09a;
+      --glass-bg: rgba(15, 8, 22, 0.90);
+      --glass-border: rgba(255, 183, 197, 0.25);
+      --text-main: #fcf7f9;
+      --text-muted: #c4b0c2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas3d:active {
+      cursor: grabbing;
+    }
+
+    .header-ui {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    .header-ui h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--accent-pink);
+      text-shadow: 0 0 25px rgba(255, 183, 197, 0.8);
+    }
+
+    .header-ui p {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Tooltip discreto al pasar por un pétalo */
+    .petal-tooltip {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(15, 8, 22, 0.85);
+      border: 1px solid rgba(255, 183, 197, 0.35);
+      padding: 10px 22px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      color: var(--accent-pink);
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(244, 114, 182, 0.25);
+    }
+
+    .petal-tooltip.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-5px);
+    }
+
+    /* Modal / Pantalla de contenido del día */
+    .day-page-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      background: rgba(3, 1, 8, 0.90);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .day-page-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+
+    .day-page-modal.active .page-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .day-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--accent-pink);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .svg-illustration-container {
+      width: 85px;
+      height: 85px;
+      margin: 16px 0 24px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      filter: drop-shadow(0 0 18px rgba(255, 183, 197, 0.5));
+    }
+
+    .svg-illustration-container svg {
+      width: 100%;
+      height: 100%;
+      stroke: var(--accent-pink);
+      stroke-width: 1.3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .page-text {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255, 245, 248, 0.92);
+      margin-bottom: 32px;
+      font-style: italic;
+    }
+
+    /*.page-author{
+      font-family:'Cormorant Garamond', serif;
+      font-size:1.2rem;
+      color:var(--accent-cyan);
+      text-align:center;
+      margin-top:-8px;
+      margin-bottom:28px;
+   }*/
+
+   .page-author{
+      margin-top: -10px;
+      margin-bottom: 28px;
+
+      text-align:center;
+
+      font-size:0.9rem;
+      font-weight:400;
+
+      color: white;
+      letter-spacing:1.5px;
+
+      font-style:normal;
+
+      opacity:0.9;
+   }
+
+    .page-reflection {
+      display: none;
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255,245,248,0.9);
+      letter-spacing: 0.5px;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+    .page-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 45px rgba(244, 114, 182, 0.2);
+      transform: translateY(30px) scale(0.95);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      /* Firefox */
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.10) transparent;
+    }
+
+    .page-card.expanded{
+      max-width: 700px;
+      max-height: 92vh;width:min(90vw,850px);
+      max-width:none;
+      max-height:92vh;
+    }
+
+
+    .page-card.expanded .page-reflection {
+      display: block;
+      /* Chrome, Edge, Opera y Safari */
+     .page-card::-webkit-scrollbar{
+       width:3px;
+      } 
+
+     .page-card::-webkit-scrollbar-track{
+       background:transparent;
+       margin:20px 0;
+     }
+
+     .page-card::-webkit-scrollbar-thumb{
+       background:rgba(255,255,255,.10);
+       border-radius:999px;
+     }
+
+     .page-card::-webkit-scrollbar-thumb:hover{
+       background:rgba(255,255,255,.18);
+      }
+    }
+
+    .page-card::-webkit-scrollbar{
+      width:3px;
+    }
+
+   .page-card::-webkit-scrollbar-track{
+      background:transparent;
+      margin:25px 0;
+    }
+
+   .page-card::-webkit-scrollbar-thumb{
+      background:rgba(255,255,255,.10);
+      border-radius:50px;
+    }
+
+    .page-card::-webkit-scrollbar-thumb:hover{
+      background:rgba(255,255,255,.18);
+   }
+
+
+    .modal-buttons {
+      display:flex;
+      gap:15px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+
+    .btn-reflection {
+      background: transparent;
+      border:1px solid var(--accent-cyan);
+      color:var(--accent-cyan);
+      padding:12px 30px;
+      border-radius:30px;
+      font-size:0.8rem;
+      letter-spacing: 0.5px;
+      cursor:pointer;
+      transition:0.3s ease;
+    }
+
+
+    .btn-reflection:hover {
+      background:var(--accent-cyan);
+      color:#030108;
+    }
+
+    .btn-close-page {
+      background: transparent;
+      border: 1px solid var(--accent-pink);
+      color: var(--accent-pink);
+      padding: 12px 34px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(255, 183, 197, 0.15);
+    }
+
+    .btn-close-page:hover {
+      background: var(--accent-pink);
+      color: #0b0712;
+      box-shadow: 0 0 30px rgba(255, 183, 197, 0.5);
+    }
+
+    .touch-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-ui">
+    <h1>Flor de Loto</h1>
+    <p>31 Reflexiones</p>
+  </div>
+
+  <div class="touch-hint">Explora la flor • Toca un pétalo de luz</div>
+  <div class="petal-tooltip" id="petalTooltip">Pétalo 01</div>
+
+  <canvas id="canvas3d"></canvas>
+
+  <div class="day-page-modal" id="dayModal">
+    <div class="page-card">
+      <div class="day-tag" id="modalDayTag">PÉTALO 01 DE 31</div>
+      <h2 class="page-title" id="modalTitle">Título del Día</h2>
+      
+      <div class="svg-illustration-container" id="modalSvgContainer"></div>
+
+      <p class="page-text" id="modalText">
+       Frase inspiradora del día...
+     </p>
+
+     <p class="page-author" id="modalAuthor"></p>
+
+     <p class="page-reflection" id="modalReflection"></p>
+       <div class="modal-buttons">
+         <button class="btn-reflection" id="reflectionBtn">
+           Reflexión
+         </button>
+
+         <button class="btn-close-page" id="closeModalBtn">
+           ← Volver a la Flor
+         </button>
+       </div>
+   </div>
+  </div>
+
+  <script>
+    const daysData = [
+      { day: 1, title: "Inicio", text: "La vida no es un problema a resolver, sino una realidad a experimentar.", author: "Søren Kierkegaard",  reflexion: "Pasamos mas tiempo descubriendo como arreglar la vida, que nos olvidamos totalmente de disfrutar la misma. Pensamos que la vida tiene que ser perfecta y que debe seguir un curso recto hacia lo que creemos mejor. Tratamos de arreglar lo que ya funciona y sin darnos cuenta derrepente todo comienza afallar. «Disfruta la vida»", svg: `<svg viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 8v3"/><path d="M6.5 10.5l2 2"/><path d="M17.5 10.5l-2 2"/><path d="M3 14h3"/><path d="M18 14h3"/></svg>` },
+      { day: 2, title: "Locura", text: "Hay que estar un poco loco para creer en algo... que nadie mas puede ver", author: "Franz Kafka", reflexion: "Todos tenemos objetivos, pero, para conseguirlos, tendremos que hacer cosas que nunca antes hemos hecho. Y sí: el miedo, la angustia y el temor serán los primeros en aparecer. Para ello, habrá que perder un poco la cordura, ya que un loco no entiende de miedos. «Arriesgate»", svg: `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5l1.2 2.3 2.5.4-1.8 1.8.4 2.5L12 9.3l-2.3 1.2.4-2.5-1.8-1.8 2.5-.4z"/></svg>` },
+      { day: 3, title: "Grandeza", text: "No destruyas lo que otros construyeron... demuestra que puedes superarlo", author: "Alejandro Magno", reflexion: "La grandeza no nace de destruir, nace de superar. Cualquiera puede destruir una obra, pero casi nadie es capaz de construir algo mejor y allí es donde nace la verdadera GRANDEZA. «Supérate»", svg: `<svg viewBox="0 0 24 24"><path d="M8 21h8M9 21V8h6v13M7 8h10M10 5h4M12 5V3"/><path d="M12 2l1 2 2 .3-1.5 1.5.4 2.2L12 7l-1.9 1 .4-2.2L9 5.3l2-.3z"/></svg>` },
+      { day: 4, title: "Carácter", text: "Si la serpiente no tiene veneno... El mundo la usara como una soga", author: "Nicolás Maquiavelo", reflexion: "Desarrolla tus habilidades, hazte fuerte y forja tu carácter de tal manera que nadie pueda utilizarte para sus beneficios. No naciste para ser utilizada sino que naciste para ser alguien imposible de ignorar. «Ante todo control»", svg: `<svg viewBox="0 0 24 24"><path d="M12 22c0-5 4-6 4-10V7c0-2-1-3-3-3s-3 1-3 3c0 2 2 3 4 2"/><path d="M14 6l2-2M16 7l3-1"/><path d="M12 22c-2-3-5-4-5-7s2-4 5-4"/><circle cx="13" cy="5" r="0.8"/></svg>` },
+      { day: 5, title: "Valentía", text: "Hay momentos... En los que seguir viviendo ya es un acto de valentía", author: "Séneca", reflexion: "Se dice que el mayor acto de valentía es el físico: enfrentar un peligro con un alto riesgo de sufrir daño o incluso la muerte. Sin embargo, la verdadera valentía es aquella que no se ve. Es una lucha mental en la que soportamos el dolor interno, la desesperación y la ansiedad, y, aun con todo eso, seguimos caminando hasta culminar el día. Eso es valentía. «Sigue adelante»", svg: `<svg viewBox="0 0 24 24"><path d="M12 22c-4 0-7-3-7-7 0-5 5-8 7-13 2 3 5 5 5 9 0 2-1 3-2 4 2-1 4-3 4-6 2 3 3 6 3 8 0 3-3 5-10 5z"/><path d="M12 18c-2 0-3-1-3-3 0-2 2-3 3-5 1 2 2 3 2 5 0 2-1 3-2 3z"/></svg>` },
+      { day: 6, title: "Inocencia", text: "Niño... haz las pases con la vida", author: "Milo J", reflexion: "¿Dónde quedó la inocencia? ¿Dónde quedó la risa de aquel niño que espantaba los males con su mera presencia? Todo cambió: sé que te hirieron y no se disculparon, pero, tristemente, el mundo no va a parar por cómo tú te sientas. Niño... haz las paces con la vida y no te arrepientas, ya que el pasado simplemente es una historia mal contada que no nos representa. «Las heridas tienen que sanar»", svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M7 12c-2 1-3 3-3 6v3h16v-3c0-3-1-5-3-6"/><circle cx="10.5" cy="8" r="0.8"/><circle cx="13.5" cy="8" r="0.8"/><path d="M10 10c1 1 3 1 4 0"/></svg>` },
+      { day: 7, title: "Aprecio", text: "Si aun no te amaste... NO has amado todavía", author: "Stuart", reflexion: "Amar es aceptar, valorar y cuidar. Pero si aún no has experimentado eso en tu soledad, todavía no sabes lo que es el amor. Amarse es cultivar el autoestima y aceptarte tal como eres; es tenerte tanto valor que logres entender lo irremplazable que eres. «Ámate»", svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M8 21v-5c0-2 1.5-4 4-4s4 2 4 4v5"/><path d="M5 12c2-2 4-2 7 1 3-3 5-3 7-1-2 5-5 8-7 8s-5-3-7-8z"/></svg>` },
+      { day: 8, title: "Dolor", text: "El primer paso para recibir ayuda es pedirla", author: "Na Hwa-Jin", reflexion: "Pedir ayuda nunca es fácil, y menos cuando tu mente está rota; piensas que serás simplemente una carga para los demás, pero eso no es así. Crees que ponerte tu armadura invisible y luchar sola te hace más fuerte, pero la realidad es que te estás quedando sin fuerzas. Te despiertas cada mañana con una sonrisa y le dices al mundo que estás bien, mientras que por dentro te estás hundiendo. Nuestros seres queridos lamentablemente no pueden leer nuestra mente, así que debemos hablar: ese es el primer paso para recibir la ayuda que tanto anhelamos. «...»", svg: `<svg viewBox="0 0 24 24"><path d="M8 12l-3-3c-1-1-3 1-2 2l5 6c1 1 2 2 4 2h3c2 0 4-2 4-4v-3"/><path d="M8 12l4-4c1-1 3 1 2 2l-3 3"/><path d="M14 13h5"/></svg>` },
+      { day: 9, title: "Verdad", text: "Si la verdad los mata... dejalos que mueran", author: "Immanuel Kant", reflexion: "La mayoría de las personas no buscan la verdad: prefieren la comodidad de la mentira. Sin embargo, la verdad dista mucho de ser cómoda; es un arma de doble filo que destruye relaciones e incluso quiebra la imagen que tenemos de nosotros mismos. A pesar de esto, Kant defendía el deber absoluto de decirla, pues una vida construida sobre engaños no es una vida real... es solo una ilusión. «Enfréntate a la realidad»", svg: `<svg viewBox="0 0 24 24"><path d="M4 3h16v18H4z"/><path d="M8 6l8 12M16 6l-8 12"/><path d="M12 9c-3 0-5 3-5 3s2 3 5 3 5-3 5-3-2-3-5-3z"/><circle cx="12" cy="12" r="1.5"/></svg>` },
+      { day: 10, title: "Realidad", text: "Sufrimos mas por nuestra imaginación que por la realidad", author: "Séneca", reflexion: "A diario, nuestra mente se encarga de hacernos sufrir por cosas que no existen. Muchas veces no sufrimos por la realidad, sino por lo que creemos que pasará: por situaciones que no han ocurrido y problemas que ni siquiera existen. Séneca lo tenía claro: “Sufrimos más en la imaginación que en la realidad”. La mayoría de tus miedos solo viven en tu cabeza. «Enfocate»", svg: `<svg viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 2-9 6 6 0 0 1 11 3 4 4 0 0 1-2 7H7z"/><path d="M12 8c-1 0-2 1-2 2s1 2 2 2 2 1 2 2-1 2-2 2"/><path d="M5 19l2-2M9 20l2-2"/></svg>` },
+      { day: 11, title: "Condena", text: "Quien olvida su pasado... esta condenado a repetirlo", author: "Unknown", reflexion: "Las acciones, una vez cometidas, no tienen vuelta atrás. El humano es un ser al que, por naturaleza, no le gusta reconocer sus errores; nos enfocamos siempre en olvidar e ignorar lo que hicimos mal, tratando de actuar como si nunca hubiéramos sido culpables. Pero en el tribunal del tiempo, si no aceptamos nuestros errores y decidimos aprender de ellos, nuestra condena será repetir una y otra vez el mismo juicio. «Aprende de tus errores»", svg: `<svg viewBox="0 0 24 24"><path d="M7 7l3-3a4 4 0 0 1 6 6l-2 2"/><path d="M17 17l-3 3a4 4 0 0 1-6-6l2-2"/><path d="M9 15l6-6"/><path d="M10 5l2-2M12 19l2-2"/></svg>` },
+      { day: 12, title: "Ondas", text: "Aquellos que fueron vistos bailando fueron llamados locos... por los que no podian escuchar la música", author: "Friedrich Nietzsche", reflexion: "La música puede representar muchas cosas: un sueño, una convicción, una fe, una visión o esa lucha interna que los demás ignoran. No todos escuchamos la misma melodía; de hecho, quienes están muertos en vida ni siquiera escuchan una, pues dejaron de prestarle atención a la existencia. Por eso, cuando ven a alguien bailar —es decir, avanzar—, se limitan a llamarlo loco, ya que ignoran lo que realmente ocurre en su interior. Comprender esto nos vuelve menos prestos a juzgar y más dispuestos a entender. «Danza»", svg: `<svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/><path d="M3 10c2-2 4-2 6 0M3 7c2-2 4-2 6 0"/></svg>` },
+      { day: 13, title: "Poder", text: "Una espada solo es tan fuerte... como la mano que la sostiene", author: "Alejandro Magno", reflexion: "No importa qué tan eficaz sea una herramienta o qué tan letal resulte un arma: si la mano que la sostiene no sabe usarla, no sirve de nada. Hay quienes nacen con un don, un talento único; pero sin disciplina, si no se dedican a pulir ese regalo a diario, no sabrán cómo ejecutarlo y su talento no será más que una espada sin filo. «Desarrolla tu potencial»", svg: `<svg viewBox="0 0 24 24"><path d="M14 2l8 8-2 2-8-8z"/><path d="M12 4L4 12l4 4 8-8"/><path d="M7 16l-3 3c-1 1 0 3 2 3h8c2 0 4-2 4-4v-2"/><path d="M9 18h6"/></svg>` },
+      { day: 14, title: "Confianza", text: "Solo imagina, que esta vez el miedo... Esté completamente equivocado", author: "Mario Benedetti", reflexion: "El miedo suele actuar como un mecanismo de alarma diseñado para protegernos, pero rara vez distingue entre un peligro real y una oportunidad desconocida. A menudo nos impulsa a huir no porque algo sea dañino, sino porque es nuevo, incierto y nos exige salir de la zona de confort. El miedo nos paraliza al enfocarse únicamente en lo que podría salir mal; sin embargo, la vida lleva una eternidad esperando a que te atrevas a imaginar lo mejor para recompensarte. «Ten confianza»", svg: `<svg viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M5 18c2-6 12-6 14 0"/><path d="M12 12V6"/><path d="M12 6l-2 2M12 6l2 2"/><path d="M19 6h3M20.5 4.5v3"/></svg>` },
+      { day: 15, title: "Falsedad", text: "Una flor de mentira... ni con toda el agua crece", author: "3AM", reflexion: "No es posible hacer florecer aquello que carece de vida. Puedes entregarle todo: tiempo, esfuerzo, atención, cariño e infinidad de oportunidades; pero si la base es falsa, jamás se transformará en algo real. Una relación cimentada en engaños puede recibir todo el amor del mundo; un sueño ajeno, años de sacrificio; una apariencia, mil aplausos; y una promesa vacía, infinitas oportunidades... Sin embargo, si no existe una raíz capaz de absorber lo bueno, solo será una flor de plástico. Y aunque a la vista parezca real, la reflexión de las 3AM es clara: ninguna cantidad de riego puede darle vida a lo que jamás nació. «Toca abrir los ojos»", svg: `<svg viewBox="0 0 24 24"><path d="M12 21c-3-4-7-7-7-11a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4-4 7-7 11z"/><path d="M12 8c-1 2-1 5 1 7"/><path d="M8 6l2 2M15 5l-2 3M10 15l4-4"/></svg>`},
+      { day: 16, title: "Es curioso no?", text: "La mayoria de los hombres llevan vidad de silenciosa desdesperación", author: "Henry David Thoreau", reflexion: "Es curioso: la desesperación silenciosa es algo que casi todos sabemos que existe, pero que nadie parece notar. Llevamos vidas repletas de preguntas, respuestas y diálogos internos que jamás ven la luz. El escritor estadounidense Henry Thoreau recurre al término desesperación silenciosa para describir eso que nos carcome por dentro con dos interrogantes desgarradores: el qué pasará y el qué hubiera pasado. Y la espina más dolorosa es la que no se puede arrancar: ¿y si hubiera sido más valiente?, ¿y si no me hubiera quedado en silencio?, ¿y si lo hubiera hecho distinto?, ¿y si...?, ¿y si simplemente te hubiera dicho que... «TE AMO»", svg: `<svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/><path d="M17 3l2 2-7 7-2-2 7-7z"/></svg>` },
+      { day: 17, title: "Errores", text: "Tu peor pecado es que... te has destruido y traicionado a ti mismo por nada", author: "Fiódor Dostoievski", reflexion: "No se trata de un pecado religioso, sino de una falta contra uno mismo. Solemos pensar que la peor traición es la que viene de fuera, pero la más destructiva es la que perpetras contra tu propia esencia. Te traicionas al renunciar a tus sueños por miedo, al fingir una identidad para agradar, al callar tu verdad por temor al rechazo y al abandonar tus principios a cambio de aceptación. Todo ello te condena a vivir una vida que jamás elegiste. ¿Y lo peor? Que tras sacrificar quien eras, descubres que aquello por lo que te destruiste ni siquiera valía la pena. «Respeta tus principios»", svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 2 2-5 5-2z"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M5 5l14 14"/></svg>` },
+      { day: 18, title: "Vida", text: "Algunas personas nunca se vuelven locas... que vidas tan horribles deben tener", author: "Charles Bukowski", reflexion: "Bukowski describe el volverse loco como: amar sin garantías, escribir aunque nadie te lea, cambiar de vida cuando todos dicen que es un error, reír tan fuerte que parezca absurdo, llorar sin avergonzarte, arriesgarte a perder algo por lo que realmente deseas, aunque a la vista de los demás simplemente seas alguien que perdió la cordura. Porque a la gente le incomoda expresarse y se pasa la vida siempre dentro de lo seguro: nunca se enamoran ni arriesgan demasiado, nunca fracasan... porque nunca lo intentan. Pero una existencia donde nunca te rompes, nunca te apasionas y nunca haces algo irracional por aquello que amas... termina siendo una existencia vacía. «Vive con pasión»", svg: `<svg viewBox="0 0 24 24"><path d="M4 5c3-2 13-2 16 0v7c0 5-4 8-8 8s-8-3-8-8z"/><path d="M8 10h.01M16 10h.01"/><path d="M8 14c2 2 6 2 8 0"/><path d="M5 5l14 14"/></svg>` },
+      { day: 19, title: "Go on", text: "If you're going through hell, keep going.", author: "Winston Churchill", reflexion: "Sé que es fácil escuchar que debes seguir adelante; cualquiera puede decirlo. Sin embargo, muy pocos entienden realmente lo que es atravesar el fuego: cuando la vista se nubla, no sabes qué camino tomar ni qué hacer, y el único deseo es que todo termine. Aun así, los grandes referentes de la Biblia atravesaron esa misma oscuridad. Un Moisés abrumado imploró: Quítame la vida; Jeremías, sumido en la angustia y la frustración, exclamó: Maldito el día en que nací; y Job, quebrantado por el dolor, cuestionó: ¿Por qué no morí al nacer?. Todos ellos vivieron tormentas atroces y, en su desesperación, desearon la muerte. Pero Dios no los abandonó: a Moisés le compartió la carga, a Jeremías lo resguardó hasta su último aliento y a Job le restituyó el doble de lo perdido. Nada de esto ocurrió por arte de magia, sino porque ninguno se rindió. Llegaron al límite de sus fuerzas, pero no se detuvieron... y la recompensa al final del camino superó por completo su dolor. «Respira y continua»", svg: `<svg viewBox="0 0 24 24"><path d="M12 2c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-5 4-7 0 3 2 4 2 4s1-4 0-7z"/><circle cx="12" cy="8" r="1"/><path d="M12 14v6M9 22h6M12 16l-3 3M12 16l3 3"/></svg>` },
+      { day: 20, title: "Propósito", text: "Si no tienes un papel en el destino del universo, lucha y escribelo tu mismo", author: "Marco Aurelio", reflexion: "Hay personas que se pasan la vida esperando algo extraordinario: esperan que alguien descubra su talento, que aparezca la oportunidad perfecta o que el destino les envíe una señal. Pero ¿y si el destino jamás te otorga un papel protagónico? Entonces escribe tu propio guion. No esperes a que nadie te dé permiso para vivir con propósito. Ya que aquellos a quienes llamamos elegidos solo fueron personas que no hallaron su lugar en el mundo y decidieron construir uno propio.  Y si, puedes visualizar quién quieres ser o qué harás mañana, pero en algún momento tendrás que dar el paso, ya que para alcanzar un propósito no basta con imaginar, hay que actuar. «Lucha»", svg: `<svg viewBox="0 0 24 24"><path d="M20 4c-3 0-8 2-11 5l-5 5 6 6 5-5c3-3 5-8 5-11z"/><path d="M4 20l5-5"/><path d="M12 8l4 4"/></svg>` },
+      { day: 21, title: "Odio", text: "Si odias a alguien... entonces ya te ha derrotado", author: "Confucio", reflexion: "Esta frase redefine por completo lo que entendemos por victoria y derrota. Solemos creer que ser derrotado significa ser superado, humillado o despojado de algo. Sin embargo, la verdadera derrota ocurre en el instante en que le permites a alguien gobernar tu mundo interior. El odio te encadena: ciega tu visión, rompe lazos y te aísla poco a poco hasta transformarte en aquello que tanto rechazabas. Por eso Marco Aurelio dijo: La mejor venganza es no parecerse a quien cometió la injusticia. Si no dejas que te corrompan... «tú ganas»", svg: `<svg viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 5 8 12 8 12s8-7 8-12a8 8 0 0 0-8-8z"/><path d="M9 8c2-2 5-2 7 0"/><path d="M10 13c1-2 3-3 5-2"/></svg>` },
+      { day: 22, title: "Culpa", text: "El ser humano llama destino...  a todo lo que no puede controlar", author: "Albert Camus", reflexion: "Cuando algo bueno pasa, lo llamamos esfuerzo, mérito, decisión; pero cuando algo duele, cuando las cosas no salen bien, lo llamamos destino. Sin embargo, las cosas realmente pasan por las decisiones que tomamos: es como decir “No aprobé porque el examen estaba difícil”, pero... ¿cuántas horas estudiaste? O “No tuve suerte”, pero... ¿cuántas oportunidades dejaste pasar por miedo? Muchas veces llamamos destino, suerte, universo o hasta culpamos a Dios por lo que en realidad tiene nuestra firma. Pero esto no significa que todo dependa de nosotros; hay situaciones o accidentes que se nos salen de las manos. Tal como dijo Epicteto: “Hay cosas que dependen de nosotros y cosas que no dependen de nosotros”. Pero vale hacerse la pregunta: ¿cuánto de lo que llamo destino fue realmente consecuencia de mis decisiones?", svg: `<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M8 17c1-3 7-3 8 0"/></svg>` },
+      { day: 23, title: "El barco de Teseo", text: "Existía un barco muy antiguo. Con el paso de los años... Las tablas comenzaron a pudrirse. Los marineros las reemplazaban. Una tabla nueva. Luego otra... Luego otra... Después de muchos años... No quedaba una sola pieza original. Entonces surgió una pregunta. ¿Seguía siendo el mismo barco? Y apareció otra aún más difícil. Alguien reunió todas las tablas viejas y reconstruyó el barco original. Entonces... ¿Cuál era el verdadero barco de Teseo?", author: "Filosofía griega", reflexion: "Esta filosofía no habla de un barco en sí, sino de nosotros mismos, y las piezas que se van reemplazando son nuestro antiguo yo. Hace diez años pensábamos distinto, nuestras células, nuestros amigos y sueños cambiaron, y entonces llega la incógnita: ¿Cuál es el verdadero barco?... ¿Cuál es el verdadero yo?... Ninguno de ellos es el verdadero, nosotros no tenemos un —yo verdadero— ya que somos seres de continuidad no de permanencia, siempre estamos en constante cambio.  Uno de los barcos está hecho de las antiguas piezas que se pudrieron con el paso del tiempo: esas son las cosas que cambiaron en nuestras vidas, y sí, podremos extrañarlas hasta que recuerdas por qué las cambiaste, porque de no haberlo hecho, el barco se hundiría, y el otro simplemente no es el barco que zarpó del puerto en el día uno. Son seres totalmente distintos, pero ambos conforman parte de la historia: uno para recordar lo que fue y el otro para descubrir nuevos mares. ¿Sigues siendo la misma persona?", svg: `<svg viewBox="0 0 24 24"><path d="M3 16l3-8h12l3 8H3z"/><path d="M12 8V3"/><path d="M12 3l5 5H7l5-5z"/><path d="M2 19c3 2 6 2 10 0s7-2 10 0"/></svg>` },
+      { day: 24, title: "Mentira", text: "La mayor mentira es creer... que si tratas bien a los demás, ellos te tratarán bien de vuelta", author: "Nicolas Maquiavelo", reflexion: "aquiavelo entendió algo que duele aceptar: no todas las personas aman como tú, no todas las personas son tan leales como tú, no todas tienen los mismos valores. Por eso, recuerda: nunca dejes de ser buena persona, pero deja de esperar que todos tengan tu mismo corazón. «Se mejor»", svg: `<svg viewBox="0 0 24 24"><path d="M12 21c-4-5-8-8-8-12a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 4-4 7-8 12z"/><path d="M8 13l-2 1M16 11l2-1M10 17l-1 2M14 7l1-2"/></svg>` },
+      { day: 25, title: "Crecimiento", text: "Solo los arboles que se atrevieron a crecer, conocen la fuerza del viento", author: "Friedrich Nietzsche", reflexion: "Cuanto más alto decidas crecer, más feroz será el viento que te golpee. Vendrán las críticas, el sobrepensar y la soledad; pero todo ello forma parte del proceso. Es verdad que la tormenta puede despojar al árbol de sus hojas y hacerlo lucir sin vida; sin embargo, bajo la tierra —donde nadie observa— sus raíces se expanden al doble, dándole el soporte necesario para resistir la tempestad. Pero el viento jamás azota con violencia a los arbustos pequeños, pues en la superficie la brisa apenas se siente. La tormenta solo mide la altura de quien se atreve a elevarse. «Acepta el desafío»", svg: `<svg viewBox="0 0 24 24"><path d="M12 21V10"/><path d="M12 10c-4 0-6-3-6-6 4 0 6 3 6 6z"/><path d="M12 10c4 0 6-3 6-6-4 0-6 3-6 6z"/><path d="M8 21h8"/></svg>` },
+      { day: 26, title: "Traición", text: "Nunca confies en un traidor... aunque hoy, haya traicionado por tu amor", author: "Nicolas Maquiavelo", reflexion: "Maquiavelo comprendió una verdad tajante: quien es capaz de romper una promesa con otros, no dudará en romper la tuya. La verdadera fidelidad no se demuestra ante el aplauso, sino cuando nadie observa. A menudo se confunde la lealtad con el interés; creemos que alguien nos es fiel solo porque hoy camina a nuestro lado, pero la conveniencia jamás debe disfrazarse de devoción. Si una persona deshonró a su amigo, a su familia o a sus propios principios por obtener un beneficio... ¿Qué te hace pensar que tú serás la excepción cuando aparezca una oferta mejor? A veces el interés se disfraza de lealtad  «Tenlo presente»", svg: `<svg viewBox="0 0 24 24"><path d="M7 11l3-3a2 2 0 0 1 3 0l1 1"/><path d="M17 13l-3 3a2 2 0 0 1-3 0l-1-1"/><path d="M3 10l4-4 4 4-4 4z"/><path d="M21 14l-4 4-4-4 4-4z"/><path d="M12 12l-1 1"/></svg>` },
+      { day: 27, title: "Moustros", text: "Todos somos moustros, solo que algunos... son mejores escondiendolo", author: "Fiodor Dostoievski", reflexion: "Todos tenemos un lado oscuro: orgullo, ira, envidia, egoísmo, miedo o la capacidad de hacer daño. La diferencia no siempre está en quién tiene esos impulsos, sino en cómo decide actuar frente a ellos. Algunas personas los disfrazan con una buena imagen; otras los muestran sin filtros. Por eso deberás saber que no hay personas ni completamente buenas ni completamente malas. «Aunque unas son mejores que otras»", svg: `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-4 2-7 5-7s5 3 5 7"/><path d="M15 5l3 2 2-2v10l-3 2-3-2z"/><circle cx="17" cy="9" r="1"/><path d="M16 13h2"/></svg>` },
+      { day: 28, title: "Silencio", text: "El estratega perfecto, vence sin necesidad de luchar la batalla", author: "Sun Tzu", reflexion: "La victoria más grande no es la que se consigue con fuerza, sino la que se logra con inteligencia. Quien necesita pelear cada batalla suele pagar un precio: tiempo, recursos, relaciones o incluso su paz. En cambio, el verdadero estratega analiza, prevé y actúa de tal manera que el conflicto deja de ser necesario. Convierte al enemigo en un aliado, evita errores antes de que ocurran o crea condiciones donde la derrota del adversario es inevitable sin desenvainar una espada. «Estratega de Paz»", svg: `<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6"/><path d="M9 9h6l1 5H8l1-5z"/><path d="M7 14h10l-2 4H9l-2-4z"/><path d="M6 21h12"/></svg>` },
+      { day: 29, title: "Motivación", text: "No soy perfeccionista, pero me gusta sentir que las cosas se hacen bien.", author: "Cristiano Ronaldo (CR7)", reflexion: "Buscar hacer las cosas bien no significa exigir la perfección. El perfeccionismo puede paralizar porque hace creer que cualquier error es un fracaso. En cambio, la excelencia consiste en dar lo mejor de uno con disciplina, aceptar que siempre habrá detalles por mejorar y seguir avanzando. Quien trabaja con ese enfoque no persigue ser perfecto; persigue ser mejor que ayer. «No podia faltar el comandante jsjs»", svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12 7 14 10 17 10 15 13 16 16 12 14 8 16 9 13 7 10 10 10 12 7"/></svg>` },
+      { day: 30, title: "Actuar", text: "Vine, vi y vencí", author: "Julio César", reflexion: "Muchas personas pasan la vida observando oportunidades, analizando escenarios o esperando el momento perfecto. Otras llegan, actúan con decisión y dejan resultados. Vine, vi y vencí no habla de suerte; habla de preparación, confianza y ejecución. Ver una oportunidad no sirve de nada si nunca das el paso para aprovecharla. Sin embargo, la frase también deja una enseñanza más profunda: La verdadera victoria no consiste en derrotar a otros, sino en vencer aquello que te impide avanzar: el miedo, la duda, la procrastinación y la falta de disciplina. Quien conquista esas batallas internas está mucho más cerca de conquistar cualquier meta externa. «Hay que actuar» Irónico, porque yo no actúo mucho, jaja, pero espero que sí te haya enviado esto.", svg: `<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>` },
+      { day: 31, title: "Final", text: "El fin... Justifica los medios", author: "Nicolas Maquiavelo", reflexion: "Los objetivos pueden ser nobles, pero el camino para alcanzarlos también define quién eres. Una victoria conseguida mediante la traición, la mentira o la injusticia puede darte el resultado que buscabas, pero también puede costarte tu integridad y la confianza de quienes te rodean. El éxito obtenido a cualquier precio deja de ser un verdadero éxito cuando destruye los valores que lo hacían valioso. Pero si ya llegaste al fin, significa que ya has vencido y conseguiste el resultado esperado, y haber logrado eso justifica todo lo que hiciste, pero no significa que será olvidado. «Y Fin» jajaja a la verdad nose si vas a leer todo pero bueno, sinceramente espero que si, no soy muy bueno interactuando con la gente, pero ya que me enseñaron a hacer una pag, que mejor forma jsjs, Bueno quisiera decir que esto sera un final feliz peroo no lo se, supongo que sera un punto (.) habra que ver si es seguido o aparte, con todo que tengas un buen dia, Byee.", svg: `<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M14 7l5-5 1 1-5 5-2 1z"/><circle cx="18" cy="20" r="1"/></svg>` }
+    ];
+
+    const canvas = document.getElementById('canvas3d');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030108, 0.025);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.2, 7.8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxDistance = 14;
+    controls.minDistance = 2.5;
+    controls.maxPolarAngle = Math.PI / 2.05;
+
+    function createGlowTexture() {
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 64;
+      pCanvas.height = 64;
+      const ctx = pCanvas.getContext('2d');
+
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      gradient.addColorStop(0.35, 'rgba(255, 183, 197, 0.9)');
+      gradient.addColorStop(0.7, 'rgba(112, 214, 255, 0.3)');
+      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(pCanvas);
+    }
+
+    const starGlowTexture = createGlowTexture();
+
+    // Fondo de estrellas espaciales
+    const spaceStarsCount = 1500;
+    const spaceGeo = new THREE.BufferGeometry();
+    const spacePos = new Float32Array(spaceStarsCount * 3);
+    const spaceCols = new Float32Array(spaceStarsCount * 3);
+
+    for (let i = 0; i < spaceStarsCount; i++) {
+      const r = 10 + Math.random() * 25;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI;
+
+      spacePos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      spacePos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.7;
+      spacePos[i * 3 + 2] = r * Math.cos(phi);
+
+      const color = new THREE.Color(Math.random() > 0.4 ? 0xffb7c5 : (Math.random() > 0.5 ? 0x70d6ff : 0xffffff));
+      spaceCols[i * 3] = color.r;
+      spaceCols[i * 3 + 1] = color.g;
+      spaceCols[i * 3 + 2] = color.b;
+    }
+
+    spaceGeo.setAttribute('position', new THREE.BufferAttribute(spacePos, 3));
+    spaceGeo.setAttribute('color', new THREE.BufferAttribute(spaceCols, 3));
+
+    const spaceMat = new THREE.PointsMaterial({
+      size: 0.08,
+      map: starGlowTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.8,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    const starSpace = new THREE.Points(spaceGeo, spaceMat);
+    scene.add(starSpace);
+
+    const lotusGroup = new THREE.Group();
+    scene.add(lotusGroup);
+
+    // Distribución armónica de 31 pétalos en 3 capas de la flor de loto
+    // Capa 1: 7 pétalos | Capa 2: 11 pétalos | Capa 3: 13 pétalos = 31 Pétalos
+    const petalLayers = [
+      { count: 7, baseR: 0.3, length: 1.2, width: 0.55, heightCurve: 0.9, tiltAngle: 0.35, cupDepth: 0.45 },
+      { count: 11, baseR: 0.6, length: 1.8, width: 0.75, heightCurve: 0.75, tiltAngle: 0.65, cupDepth: 0.5 },
+      { count: 13, baseR: 0.9, length: 2.5, width: 0.95, heightCurve: 0.45, tiltAngle: 0.95, cupDepth: 0.4 }
+    ];
+
+    const petalInteractiveMeshes = [];
+    let dayCounter = 1;
+
+    petalLayers.forEach((layer) => {
+      for (let p = 0; p < layer.count; p++) {
+        const petalIndex = dayCounter;
+        const currentData = daysData[petalIndex - 1];
+        const angle = (p / layer.count) * Math.PI * 2 + (layer.count % 2 * 0.2);
+
+        // Generar las partículas curvadas del pétalo de loto real
+        const particlesPerPetal = 220;
+        const petalPos = new Float32Array(particlesPerPetal * 3);
+        const petalCols = new Float32Array(particlesPerPetal * 3);
+
+        let tipX = 0, tipY = 0, tipZ = 0;
+
+        for (let i = 0; i < particlesPerPetal; i++) {
+          const u = Math.random(); // Base (0) a Punta (1)
+          const v = (Math.random() - 0.5); // Ancho (-0.5 a 0.5)
+
+          // Ancho orgánico de pétalo de loto
+          const currentWidth = Math.sin(Math.PI * u) ** 0.8 * layer.width;
+
+          // Curvatura de copa en 3D (curva suave como cuchara)
+          const radiusFromCenter = layer.baseR + u * layer.length;
+          const cupElevation = (1 - 4 * v * v) * layer.cupDepth * Math.sin(Math.PI * u);
+          const heightY = (Math.sin(u * Math.PI * 0.65) * layer.heightCurve) + cupElevation;
+
+          // Posición local
+          const localX = v * currentWidth;
+          const localY = heightY;
+          const localZ = radiusFromCenter;
+
+          // Rotación radial sobre el centro
+          const finalX = Math.cos(angle) * localZ + Math.sin(angle) * localX;
+          const finalY = localY;
+          const finalZ = Math.sin(angle) * localZ - Math.cos(angle) * localX;
+
+          petalPos[i * 3] = finalX;
+          petalPos[i * 3 + 1] = finalY;
+          petalPos[i * 3 + 2] = finalZ;
+
+          // Guardar punta para interacción
+          if (u > 0.92 && Math.abs(v) < 0.1) {
+            tipX = finalX;
+            tipY = finalY;
+            tipZ = finalZ;
+          }
+
+          // Colores galácticos: Dorado/Rosa centro -> Rosa -> Celeste puntas
+          const col = new THREE.Color();
+          if (u < 0.25) {
+            col.setHex(0xf3d09a);
+          } else if (u < 0.8) {
+            col.setHex(0xf472b6);
+          } else {
+            col.setHex(0x70d6ff);
+          }
+
+          petalCols[i * 3] = col.r;
+          petalCols[i * 3 + 1] = col.g;
+          petalCols[i * 3 + 2] = col.b;
+        }
+
+        const petalGeo = new THREE.BufferGeometry();
+        petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3));
+        petalGeo.setAttribute('color', new THREE.BufferAttribute(petalCols, 3));
+
+        const petalMat = new THREE.PointsMaterial({
+          size: 0.085,
+          map: starGlowTexture,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        const petalMesh = new THREE.Points(petalGeo, petalMat);
+        lotusGroup.add(petalMesh);
+
+        // Esfera de colisión invisible para selección
+        const hitGeo = new THREE.SphereGeometry(0.35, 12, 12);
+        const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+        hitMesh.position.set(
+          tipX || (Math.cos(angle) * (layer.baseR + layer.length)),
+          (layer.heightCurve * 0.8),
+          (Math.sin(angle) * (layer.baseR + layer.length))
+        );
+
+        hitMesh.userData = {
+          dayNumber: petalIndex,
+          dayData: currentData,
+          petalPointsMesh: petalMesh
+        };
+
+        lotusGroup.add(hitMesh);
+        petalInteractiveMeshes.push(hitMesh);
+
+        dayCounter++;
+      }
+    });
+
+    // Escultura 3D de la letra "T" en el centro
+    function create3DLetterT() {
+      const shape = new THREE.Shape();
+      shape.moveTo(-0.18, 0.45);
+      shape.lineTo(0.18, 0.45);
+      shape.lineTo(0.18, 0.33);
+      shape.lineTo(0.05, 0.33);
+      shape.lineTo(0.05, -0.35);
+      shape.lineTo(-0.05, -0.35);
+      shape.lineTo(-0.05, 0.33);
+      shape.lineTo(-0.18, 0.33);
+      shape.closePath();
+
+      const extrudeSettings = {
+        depth: 0.06, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.01, bevelSegments: 3
+      };
+
+      const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      geom.center();
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xf3d09a,
+        emissive: 0xffb7c5,
+        emissiveIntensity: 0.8,
+        roughness: 0.1,
+        metalness: 0.9
+      });
+
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(0, 0.45, 0);
+      mesh.scale.set(0.65, 0.65, 0.65);
+      return mesh;
+    }
+
+    const letterTMesh = create3DLetterT();
+    lotusGroup.add(letterTMesh);
+    const lotusCenterParticles = createLotusCenter();
+    lotusGroup.add(lotusCenterParticles);
+
+    function createLotusCenter() {
+
+      const particleCount = 180;
+
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      for (let i = 0; i < particleCount; i++) {
+
+        const radius = Math.random() * 0.28;
+        const angle = Math.random() * Math.PI * 2;
+
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+
+        // Forma de domo
+        const y = 0.08 + Math.random() * 0.18;
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+
+        const color = new THREE.Color();
+
+        const random = Math.random();
+
+        if (random < 0.33) {
+          color.setHex(0xFFF9B0);
+        } else if (random < 0.66) {
+          color.setHex(0xFFD84D);
+          color.setHex(0xF3D09A);
+        }
+
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+      }
+
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions, 3)
+      );
+
+      geometry.setAttribute(
+        "color",
+        new THREE.BufferAttribute(colors, 3)
+      );
+
+      const material = new THREE.PointsMaterial({
+        size: 0.07,
+        map: starGlowTexture,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      return new THREE.Points(geometry, material);
+    }
+
+    // Luces
+    const coreLight = new THREE.PointLight(0xffb7c5, 4, 8);
+    coreLight.position.set(0, 0.5, 0);
+    scene.add(coreLight);
+
+    const ambientLight = new THREE.AmbientLight(0xffdbe3, 1.2);
+    scene.add(ambientLight);
+
+    // Raycaster para selección táctil/hover
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+   // ===== Sistema de interacción =====
+   let pointerDown = false;
+   let isDragging = false;
+
+   let startPointerX = 0;
+   let startPointerY = 0;
+
+   let pressedHitMesh = null;
+
+   // Distancia mínima para considerar un arrastre
+    const DRAG_THRESHOLD = 8;
+
+   let hoveredHitMesh = null;
+   let mouseDownPosition = new THREE.Vector2();
+
+   let isModalOpen = false;
+   let savedLotusRotation = 0;
+   let isLotusFocused = false;
+   let lotusRotationSpeed = 0.06;
+   let targetLotusSpeed = 0.06;
+
+    // ===== CAMERA TRANSITION =====
+    let isTransitioning = false;
+    let activePetal = null;
+    let petalBreathAnimation = null;
+
+const savedCameraState = {
+     position: new THREE.Vector3(),
+     target: new THREE.Vector3(),
+     distance: 0
+    } 
+    const petalTooltip = document.getElementById('petalTooltip');
+
+    function onPointerMove(event) {
+
+    if (isModalOpen) return;
+
+    if (pointerDown) {
+
+        const dx = event.clientX - startPointerX;
+        const dy = event.clientY - startPointerY;
+
+        if (Math.sqrt(dx * dx + dy * dy) > DRAG_THRESHOLD) {
+            isDragging = true;
+        }
+
+    }
+
+    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObjects(petalInteractiveMeshes);
+
+    if (intersects.length > 0) {
+
+        const object = intersects[0].object;
+
+        if (hoveredHitMesh !== object) {
+
+            if (hoveredHitMesh)
+                resetPetalHover(hoveredHitMesh);
+
+            hoveredHitMesh = object;
+            highlightPetalHover(hoveredHitMesh);
+
+        }
+
+    } else {
+
+        if (hoveredHitMesh)
+            resetPetalHover(hoveredHitMesh);
+
+        hoveredHitMesh = null;
+
+    }
+
+}
+
+function onPointerDown(event){
+
+    if(isModalOpen) return;
+
+    pointerDown = true;
+    isDragging = false;
+
+    startPointerX = event.clientX;
+    startPointerY = event.clientY;
+
+    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObjects(petalInteractiveMeshes);
+
+    if(intersects.length > 0){
+
+        pressedHitMesh = intersects[0].object;
+
+    }else{
+
+        pressedHitMesh = null;
+
+    }
+
+}
+
+function onPointerUp(event){
+
+    if(isModalOpen){
+        pointerDown = false;
+        pressedHitMesh = null;
+        return;
+    }
+
+    pointerDown = false;
+
+    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObjects(petalInteractiveMeshes);
+
+    if(
+        !isDragging &&
+        pressedHitMesh &&
+        intersects.length > 0 &&
+        intersects[0].object === pressedHitMesh
+    ){
+
+        focusOnPetal(pressedHitMesh);
+
+    }
+
+    pressedHitMesh = null;
+
+}
+
+
+    function highlightPetalHover(hitMesh) {
+      document.body.style.cursor = 'pointer';
+      const targetPetal = hitMesh.userData.petalPointsMesh;
+      const data = hitMesh.userData.dayData;
+
+      petalTooltip.innerText = `PÉTALO ${data.day < 10 ? '0' + data.day : data.day} • ${data.title}`;
+      petalTooltip.classList.add('visible');
+
+      gsap.to(targetPetal.material, { size: 0.12, opacity: 1.0, duration: 0.25 });
+      gsap.to(targetPetal.scale, { x: 1.06, y: 1.06, z: 1.06, duration: 0.25 });
+    }
+
+    function resetPetalHover(hitMesh) {
+      document.body.style.cursor = 'default';
+      const targetPetal = hitMesh.userData.petalPointsMesh;
+      petalTooltip.classList.remove('visible');
+
+      gsap.to(targetPetal.material, { size: 0.085, opacity: 0.9, duration: 0.25 });
+      gsap.to(targetPetal.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.25 });
+    }
+
+    
+canvas.addEventListener("pointerdown", onPointerDown);
+canvas.addEventListener("pointermove", onPointerMove);
+canvas.addEventListener("pointerup", onPointerUp);
+canvas.addEventListener("pointerleave", onPointerUp);
+canvas.addEventListener("pointercancel", onPointerUp);
+canvas.addEventListener("pointerdown", (event) => {
+
+    isDragging = false;
+
+    mouseDownPosition.set(
+        event.clientX,
+        event.clientY
+    );
+
+});
+
+    // Modal
+    const dayModal = document.getElementById('dayModal');
+    const modalDayTag = document.getElementById('modalDayTag');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSvgContainer = document.getElementById('modalSvgContainer');
+    const modalText = document.getElementById('modalText');
+    const modalAuthor = document.getElementById('modalAuthor');
+    const modalReflection = document.getElementById('modalReflection');
+    const reflectionBtn = document.getElementById('reflectionBtn');
+    const pageCard = document.querySelector('.page-card');
+
+    let currentDayData = null;
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openDayPage(data) {
+      currentDayData = data;
+      // Reiniciar estado de reflexión al abrir un nuevo día
+      pageCard.classList.remove('expanded');
+      modalReflection.innerText = "";
+      reflectionBtn.innerText = "Reflexión";
+
+      isModalOpen = true;      
+      petalTooltip.classList.remove('visible');
+      modalDayTag.innerText = `PÉTALO ${data.day < 10 ? '0' + data.day : data.day} DE 31`;
+      modalTitle.innerText = data.title;
+      modalSvgContainer.innerHTML = data.svg;
+      modalText.innerText = `"${data.text}"`;
+
+      modalAuthor.innerText = data.author
+      ? `— ${data.author} —`
+      : "";
+
+      dayModal.classList.add('active');
+      controls.enabled = false;
+    }
+
+    function awakenPetal(hitMesh){
+
+    const petal = hitMesh.userData.petalPointsMesh;
+
+    activePetal = petal;
+
+
+    // Brillo inicial
+    gsap.to(petal.material,{
+        size:0.13,
+        opacity:1,
+        duration:0.5,
+        ease:"power2.out"
+    });
+
+
+    // Pequeño crecimiento
+    gsap.to(petal.scale,{
+        x:1.08,
+        y:1.08,
+        z:1.08,
+        duration:0.6,
+        ease:"back.out(2)"
+    });
+
+
+    // Respiración infinita
+    petalBreathAnimation = gsap.to(petal.scale,{
+        x:1.05,
+        y:1.05,
+        z:1.05,
+        duration:2,
+        repeat:-1,
+        yoyo:true,
+        ease:"sine.inOut"
+    });
+
+}
+
+    function focusOnPetal(hitMesh) {
+     targetLotusSpeed = 0;
+
+     if (isTransitioning) return;
+
+     isTransitioning = true;
+     savedLotusRotation = lotusGroup.rotation.y;
+     isLotusFocused = true;
+     controls.enabled = false;
+
+     // Guardamos estado actual de cámara
+     savedCameraState.position.copy(camera.position);
+     savedCameraState.target.copy(controls.target);
+
+     console.log("🌸 Iniciando transición...");
+     console.log("Pétalo seleccionado:", hitMesh.userData.dayNumber);
+
+
+     // Obtener posición real del pétalo en el mundo
+     awakenPetal(hitMesh);
+     const petalWorldPosition = new THREE.Vector3();
+     hitMesh.getWorldPosition(petalWorldPosition);
+
+
+     // Dirección desde el centro hacia el pétalo
+     const cameraOffset = new THREE.Vector3(0,0,2.5);
+
+
+     const cameraDestination = petalWorldPosition.clone()
+     .add(cameraOffset);
+
+     console.log("📍 Posición pétalo:", petalWorldPosition);
+     console.log("🎥 Destino cámara:", cameraDestination);
+
+
+
+     // Movimiento cinematográfico de cámara
+     gsap.to(camera.position, {
+       x: cameraDestination.x,
+       y: cameraDestination.y,
+       z: cameraDestination.z,
+       duration: 1.8,
+       ease: "power3.inOut"
+     });
+
+
+     // La cámara mira al pétalo
+     gsap.to(controls.target, {
+       x: petalWorldPosition.x,
+       y: petalWorldPosition.y,
+       z: petalWorldPosition.z,
+       duration: 1.8,
+       ease: "power3.inOut",
+
+       onUpdate(){
+      controls.update();
+       },
+
+        onComplete(){
+
+         console.log("✨ Cámara enfocada");
+
+         openDayPage(hitMesh.userData.dayData);
+
+         isTransitioning = false;
+       }
+     });
+   }
+
+   function returnToFlower(){
+     if(activePetal){
+
+       if(petalBreathAnimation){
+          petalBreathAnimation.kill();
+       }
+
+
+       gsap.to(activePetal.material,{
+          size:0.085,
+          opacity:0.9,
+          duration:0.5
+       });
+
+
+       gsap.to(activePetal.scale,{
+          x:1,
+          y:1,
+          z:1,
+          duration:0.5
+       });
+
+  
+       activePetal=null;
+     }
+     if(isTransitioning) return;
+
+     isTransitioning = true;
+
+     controls.enabled = false;
+
+
+     gsap.to(camera.position,{
+       x: savedCameraState.position.x,
+       y: savedCameraState.position.y,
+       z: savedCameraState.position.z,
+       duration:1.8,
+       ease:"power3.inOut"
+     });
+  
+
+     gsap.to(controls.target,{
+       x:savedCameraState.target.x,
+       y:savedCameraState.target.y,
+       z:savedCameraState.target.z,
+
+       duration:1.8,
+       ease:"power3.inOut",
+
+       onUpdate(){
+         controls.update();
+       },
+
+       onComplete(){
+
+         controls.enabled = true;
+         isTransitioning = false;
+
+         isLotusFocused = false;
+         targetLotusSpeed = 0.06;
+
+         console.log("🌸 Regresando a la flor");
+       }
+     });
+   }
+
+    function closeDayPage() {
+     dayModal.classList.remove('active');
+     isModalOpen = false;
+
+     returnToFlower();
+
+    }
+
+    closeModalBtn.addEventListener('click', closeDayPage);
+    reflectionBtn.addEventListener('click',()=>{
+
+      pageCard.classList.toggle('expanded');
+
+
+      if(pageCard.classList.contains('expanded')){
+
+         modalReflection.innerText =
+         currentDayData.reflexion || "Sin reflexión disponible.";
+         reflectionBtn.innerText="← Volver a frase";
+
+     }else{
+
+         modalReflection.innerText="";
+         reflectionBtn.innerText="Reflexión";
+
+      }
+
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsedTime = clock.getElapsedTime();
+
+      lotusRotationSpeed = THREE.MathUtils.lerp(
+      lotusRotationSpeed,
+      targetLotusSpeed,
+      0.03
+     );
+
+     lotusGroup.rotation.y += lotusRotationSpeed * 0.016;
+
+     if (!isModalOpen) {
+       letterTMesh.position.y = 0.45 + Math.sin(elapsedTime * 1.8) * 0.03;
+
+       lotusCenterParticles.scale.y =
+       1 + Math.sin(elapsedTime * 2) * 0.04;
+
+       starSpace.rotation.y = elapsedTime * 0.008;
+     }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function() {
+      animate();
+    };
+  </script>
+</body>
+</html>
